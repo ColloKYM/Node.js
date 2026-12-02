@@ -23,6 +23,28 @@ app.get ("/all", (req, res) => {
 })
 
 // get one product by id
+app.get ("/products/:id", (req, res) => {
+    // const id = req.params.id => also correct depends on your choice
+   const { id } = req.params
+  
+   const product = products.find((p) => p.id === Number (id) )
+   if(!product){
+    return res.status(404).json({error: "Project not found"})
+   }
+   res.json(product)
+})
+
+//filter products by category
+app.get("/products", (req, res) => {
+    const { category } = req.query;
+
+    const filteredProducts = products.filter((p) => p.category === category)
+    if(filteredProducts.length === 0){
+        return res.status(404).json({ error: "no products in this category"})
+    }
+    res.json(filteredProducts)
+})
+
 
 
 app.listen( 3001, () => {

@@ -1,7 +1,11 @@
 import express from 'express'
 import chalk from 'chalk'
+import { error } from 'node:console';
 
 const app = express();
+//middleware
+app.use(express.json())// this is an express inbuit method for reading json data from front-end
+
 
 // Mock database of products
 const products = [
@@ -44,7 +48,57 @@ app.get("/products", (req, res) => {
     }
     res.json(filteredProducts)
 })
+// CRUD
+/*
+* C => CREATE
+* R => READ (FETCHNG)
+* U => UPDATE
+* D => DELETE
+*/
+// post end => add a product to the json
+app.post("/add-product", (req, res) => {
+    //product_name, price, category
+    const { product_name, price, category } = req.body
+    //input validation
+    if(!product_name || !price || !category){
+        return res.status(400).json({error: "All fields are required"})
+    }
+    const newProduct = {
+        id: products.length + 1,
+        product_name,
+        price,
+        category
+    }
+    console.log(newProduct)
+    products.push(newProduct)
 
+    res.status(201).json(products)
+})
+
+//update endpoint => to update a product
+app.put("/products/:id", (req, res) => {
+    const { id } = req.params
+    //add some input validation
+
+    const product = products.find((p) => p.id === Number(id))
+    //try to edit some more fields eg price and category
+
+    const { product_name } = req.body
+
+    product.product_name = product_name;
+
+    res.json(products)
+})
+
+//delete endpoint
+app.delete("/delete/:id", (req, res) => {
+    const { id } = req.params
+    const productIndex = products.findIndex((p) => p.id === Number(id)) //returns index of that element
+
+    const newProducts = products.slice(product, -1);
+
+    res.json(newProducts)
+})
 
 
 app.listen( 3001, () => {

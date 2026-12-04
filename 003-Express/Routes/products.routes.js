@@ -3,7 +3,7 @@ import {
     getAllProducts, getOneProduct, 
     filterProductsByCategory, addProduct, 
     updateProduct, deleteProduct 
-} from "../Controller/productController"
+} from "../Controller/productController.js"
 const route = express.Router();
 
 route.get("/all-products", getAllProducts)

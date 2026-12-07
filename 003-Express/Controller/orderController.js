@@ -5,16 +5,87 @@ const products = database.products
 const orderItems = database.order_items
 
 
-//get all the orders + order items
+//get all the orders + order items + customer who placed the order
 export const getAllOrders = (req, res) => {
-    let items = [];
-    orders.forEach(order => {
-    
+    const allOrders = orders.map((order) => {
+        //customer who placed the order
+        const customer = users.find((u) => u.id === order.user_id)
+
+        const items = orderItems.filter((item) => item.order_id === order.id).map((item) => {
+            const product = products.find((p) => p.id === item.product_id)
+
+            return {
+                ...item,
+                product
+            }
+        })
+
+        return {
+            ...order,
+            customer,
+            items
+        }
     })
+
+    return res.json({
+        "count": allOrders.length,
+        "orders": allOrders
+    }) 
+    
 }
 
 
 //get orders from a specific customer + the items
+export const customerOrders = (req, res) => {
+    //customer id
+    const { id } = req.params
+    const customerOrdersOnly = orders.filter((o) => o.user_id === Number(id))
+    const allCustomerOrders =  customerOrdersOnly.map((order) => {
+        //customer who placed the order
+        const customer = users.find((u) => u.id === order.user_id)
 
+        const items = orderItems.filter((item) => item.order_id === order.id).map((item) => {
+            const product = products.find((p) => p.id === item.product_id)
 
-//get a single order + items
+            return {
+                ...item,
+                product
+            }
+        })
+
+        return {
+            ...order,
+            customer,
+            items
+        }
+    })
+
+    return res.json({
+        "count": allCustomerOrders.length,
+        "orders": allCustomerOrders
+    }) 
+    
+}
+
+//get a single order + items + customer
+export const getOneOrder = (req, res) => {
+    //order id from the params
+    const { id } = req.params
+    const order = orders.find((o) => o.id === Number(id))
+    
+    const customer = users.find((u) => u.id === order.user_id)
+
+    const items = orderItems.filter((item) => item.order_id === order.id).map((item) => {
+            const product = products.find((p) => p.id === item.product_id)
+
+            return {
+                ...item,
+                product
+            }
+        })
+        return res.json ({
+            ...order,
+            customer,
+            items
+        })
+}
